@@ -72,37 +72,257 @@ function matchBoards(catalog, req) {
   const conditional = eligible.filter((x) => x.checks.length).sort(rank);
   return { matches, conditional, total: catalog.length, excluded: catalog.length - eligible.length };
 }
-const advisorForm = document.getElementById("advisor-form");
-const advisorResults = document.getElementById("advisor-results");
+
+/* ---- Chat-style assistant: one question at a time, built from the same matcher above. ---- */
+const chat = document.getElementById("advisor-chat");
+
+const DOMAIN_OPTIONS = [
+  { label: "Embedded / learning", value: "E" },
+  { label: "IoT / connected sensors", value: "I" },
+  { label: "Robotics / motion", value: "R" },
+  { label: "AI / computer vision", value: "A" },
+  { label: "Linux / general computing", value: "L" },
+  { label: "Any domain", value: "" },
+];
+const GPIO_OPTIONS = [
+  { label: "Not sure / no requirement", value: 0 },
+  { label: "8 or more", value: 8 },
+  { label: "16 or more", value: 16 },
+  { label: "20 or more", value: 20 },
+  { label: "32 or more", value: 32 },
+  { label: "Custom…", value: "custom" },
+];
+const CLOCK_OPTIONS = [
+  { label: "No minimum", value: 0 },
+  { label: "16 MHz or more", value: 16 },
+  { label: "80 MHz or more", value: 80 },
+  { label: "160 MHz or more", value: 160 },
+  { label: "400 MHz or more", value: 400 },
+  { label: "1000 MHz or more", value: 1000 },
+  { label: "Custom…", value: "custom" },
+];
+const BUDGET_OPTIONS = [
+  { label: "No limit", value: 0 },
+  { label: "Under ₹500", value: 500 },
+  { label: "Under ₹1,000", value: 1000 },
+  { label: "Under ₹2,000", value: 2000 },
+  { label: "Under ₹5,000", value: 5000 },
+  { label: "Under ₹10,000", value: 10000 },
+  { label: "Custom…", value: "custom" },
+];
+const RAM_OPTIONS = [
+  { label: "No minimum", value: 0 },
+  { label: "2 KB or more", value: 2 },
+  { label: "32 KB or more", value: 32 },
+  { label: "256 KB or more", value: 256 },
+  { label: "1 MB or more (1,024 KB)", value: 1024 },
+  { label: "512 MB or more", value: 524288 },
+  { label: "Custom…", value: "custom" },
+];
+const RADIO_OPTIONS = [
+  { label: "Wi-Fi", value: "wifi" },
+  { label: "Bluetooth LE", value: "ble" },
+  { label: "Thread", value: "thread" },
+  { label: "Zigbee", value: "zigbee" },
+  { label: "LoRa", value: "lora" },
+];
+const PRIORITY_OPTIONS = [
+  { label: "Lowest estimated cost", value: "value" },
+  { label: "Highest listed clock", value: "clock" },
+  { label: "Most listed RAM", value: "ram" },
+];
+
+const STEPS = [
+  { key: "domain", question: "What is your project domain?", options: DOMAIN_OPTIONS },
+  {
+    key: "gpio",
+    question: "How much digital GPIO do you need?",
+    hint: "PWM, analog-only, and relay I/O don't count as plain digital GPIO.",
+    options: GPIO_OPTIONS,
+    customUnit: "pins",
+  },
+  {
+    key: "clock",
+    question: "What's the minimum clock speed?",
+    hint: "Clock speed isn't a fair comparison across different architectures.",
+    options: CLOCK_OPTIONS,
+    customUnit: "MHz",
+  },
+  {
+    key: "budget",
+    question: "What's your maximum board budget?",
+    hint: "This checks against the upper end of each board's listed price range.",
+    options: BUDGET_OPTIONS,
+    customUnit: "₹",
+  },
+  {
+    key: "ram",
+    question: "How much RAM do you need, at minimum?",
+    hint: "1 MB = 1,024 KB; 1 GB = 1,048,576 KB.",
+    options: RAM_OPTIONS,
+    customUnit: "KB",
+  },
+  {
+    key: "radios",
+    question: "Which wireless features do you need?",
+    hint: "Pick as many as you need, or skip if none are required. Every one you pick must be listed.",
+    options: RADIO_OPTIONS,
+    multi: true,
+  },
+  { key: "priority", question: "How should we rank your matches?", options: PRIORITY_OPTIONS },
+];
+
+let req = {};
+let stepIndex = 0;
+
+function botMessage(html) {
+  const el = document.createElement("div");
+  el.className = "chat-msg chat-bot";
+  el.innerHTML = html;
+  chat.appendChild(el);
+  el.scrollIntoView({ behavior: "smooth", block: "end" });
+  return el;
+}
+function userMessage(text) {
+  const el = document.createElement("div");
+  el.className = "chat-msg chat-user";
+  el.innerHTML = `<p>${esc(text)}</p>`;
+  chat.appendChild(el);
+  el.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+function lockStep(msgEl) {
+  msgEl.querySelectorAll("button, input").forEach((n) => (n.disabled = true));
+  msgEl.classList.add("chat-answered");
+}
+
+function askStep(i) {
+  const step = STEPS[i];
+  if (!step) return showResults();
+  const msg = botMessage(
+    `<p>${esc(step.question)}</p>${step.hint ? `<small>${esc(step.hint)}</small>` : ""}<div class="chat-options" role="group"></div>`,
+  );
+  const group = msg.querySelector(".chat-options");
+  if (step.multi) {
+    const picked = new Set();
+    step.options.forEach((opt) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chat-chip";
+      chip.textContent = opt.label;
+      chip.addEventListener("click", () => {
+        picked.has(opt.value) ? picked.delete(opt.value) : picked.add(opt.value);
+        chip.classList.toggle("selected");
+      });
+      group.appendChild(chip);
+    });
+    const go = document.createElement("button");
+    go.type = "button";
+    go.className = "chat-chip chat-continue";
+    go.textContent = "Continue";
+    go.addEventListener("click", () => {
+      req[step.key] = [...picked];
+      lockStep(msg);
+      userMessage(
+        picked.size
+          ? [...picked].map((v) => RADIO_OPTIONS.find((o) => o.value === v).label).join(", ")
+          : "No wireless requirement",
+      );
+      stepIndex++;
+      askStep(stepIndex);
+    });
+    group.appendChild(go);
+    return;
+  }
+  step.options.forEach((opt) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chat-chip";
+    chip.textContent = opt.label;
+    chip.addEventListener("click", () => {
+      if (opt.value === "custom") {
+        group.innerHTML = `<input type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 250" /><button type="button" class="chat-chip chat-continue">Use this</button>`;
+        const input = group.querySelector("input");
+        const go = group.querySelector("button");
+        input.focus();
+        const submit = () => {
+          const n = Number(input.value);
+          if (!(n >= 0)) return input.focus();
+          req[step.key] = n;
+          lockStep(msg);
+          userMessage(
+            `${step.customUnit === "₹" ? "₹" : ""}${n.toLocaleString("en-IN")}${step.customUnit && step.customUnit !== "₹" ? " " + step.customUnit : ""}`,
+          );
+          stepIndex++;
+          askStep(stepIndex);
+        };
+        go.addEventListener("click", submit);
+        input.addEventListener("keydown", (e) => e.key === "Enter" && submit());
+        return;
+      }
+      req[step.key] = opt.value;
+      lockStep(msg);
+      userMessage(opt.label);
+      stepIndex++;
+      askStep(stepIndex);
+    });
+    group.appendChild(chip);
+  });
+}
+
 function recommendationCard(item, index, conditional) {
   const b = item.b;
   return `<article class="recommendation ${index === 0 && !conditional ? "best-match" : ""}"><div class="recommendation-top"><span>${conditional ? "VERIFY REQUIREMENTS" : index === 0 ? "TOP CATALOG MATCH" : "ALTERNATIVE"}</span><span>${esc(b.f)}</span></div><h3>${esc(b.n)}</h3><p class="advisor-processor">${esc(b.chip)}</p><p class="advisor-price">${priceLabel(b)} <small>estimated</small></p><p class="advisor-spec">${b.mhz.toLocaleString("en-IN")} MHz · ${esc(b.ram)} RAM · ${esc(b.g || "Unlisted")} I/O</p><ul>${item.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${item.checks.length ? `<div class="advisor-checks"><strong>Before choosing this board</strong><ul>${item.checks.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>` : ""}<p class="advisor-note">${esc(b.note)}</p><button type="button" data-advisor-compare="${item.id}">${selected.has(item.id) ? "Added to comparison" : "Add to comparison"}</button></article>`;
 }
-advisorForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (!advisorForm.reportValidity()) return;
-  const f = new FormData(advisorForm);
-  const req = {
-    domain: f.get("domain"),
-    gpio: Number(f.get("gpio")) || 0,
-    clock: Number(f.get("clock")) || 0,
-    budget: Number(f.get("budget")) || 0,
-    ram: Number(f.get("ram")) || 0,
-    priority: f.get("priority"),
-    radios: f.getAll("radio"),
+
+function showResults() {
+  const full = {
+    domain: req.domain || "",
+    gpio: Number(req.gpio) || 0,
+    clock: Number(req.clock) || 0,
+    budget: Number(req.budget) || 0,
+    ram: Number(req.ram) || 0,
+    priority: req.priority || "value",
+    radios: req.radios || [],
   };
-  const result = matchBoards(boards, req);
+  const result = matchBoards(boards, full);
   const chosen = result.matches.slice(0, 3);
   const conditional = result.conditional.slice(0, 3);
-  advisorResults.innerHTML = `<div class="advisor-summary"><h3>${chosen.length ? "Your shortlist is ready." : conditional.length ? "A few candidates need a closer look." : "No catalog match for these requirements."}</h3><p>${result.matches.length} listed-spec matches · ${result.conditional.length} require verification · ${result.excluded} excluded. Ranked by ${req.priority === "clock" ? "listed clock speed" : req.priority === "ram" ? "listed RAM" : "upper price estimate"}.</p></div>${chosen.length ? `<div class="recommendation-grid">${chosen.map((r, i) => recommendationCard(r, i, false)).join("")}</div><p class="advisor-footnote">“Top” means highest ranked among listed-spec matches under your chosen priority. It is not a workload benchmark or a guarantee of compatibility.</p>` : ""}${!chosen.length && conditional.length ? `<p>These are not confirmed matches. The catalog leaves one or more of your requirements uncertain.</p><div class="recommendation-grid">${conditional.map((r, i) => recommendationCard(r, i, true)).join("")}</div>` : ""}${!chosen.length && !conditional.length ? "<p>Try a higher budget, fewer required pins, or fewer wireless requirements. We have not silently relaxed any of your inputs.</p>" : ""}`;
-});
-advisorForm.addEventListener("reset", () => {
-  advisorResults.innerHTML = "";
-});
-advisorResults.addEventListener("click", (e) => {
+  const rankedBy =
+    full.priority === "clock"
+      ? "listed clock speed"
+      : full.priority === "ram"
+        ? "listed RAM"
+        : "upper price estimate";
+  botMessage(
+    `<div class="advisor-summary"><h3>${chosen.length ? "Your shortlist is ready." : conditional.length ? "A few candidates need a closer look." : "No catalog match for these requirements."}</h3><p>${result.matches.length} listed-spec matches · ${result.conditional.length} require verification · ${result.excluded} excluded. Ranked by ${rankedBy}.</p></div>${
+      chosen.length
+        ? `<div class="recommendation-grid">${chosen.map((r, i) => recommendationCard(r, i, false)).join("")}</div><p class="advisor-footnote">“Top” means highest ranked among listed-spec matches under your chosen priority. It is not a workload benchmark or a guarantee of compatibility.</p>`
+        : ""
+    }${
+      !chosen.length && conditional.length
+        ? `<p>These are not confirmed matches. The catalog leaves one or more of your requirements uncertain.</p><div class="recommendation-grid">${conditional.map((r, i) => recommendationCard(r, i, true)).join("")}</div>`
+        : ""
+    }${
+      !chosen.length && !conditional.length
+        ? "<p>Try a higher budget, fewer required pins, or fewer wireless requirements. We have not silently relaxed any of your inputs.</p>"
+        : ""
+    }<button type="button" class="chat-chip chat-restart">Start over</button>`,
+  );
+}
+
+function startChat() {
+  chat.innerHTML = "";
+  req = {};
+  stepIndex = 0;
+  botMessage("<p>Tell me what you're building, one question at a time, and I'll suggest a board.</p>");
+  askStep(0);
+}
+chat.addEventListener("click", (e) => {
+  if (e.target.closest(".chat-restart")) startChat();
   const button = e.target.closest("[data-advisor-compare]");
   if (!button) return;
   selected.add(Number(button.dataset.advisorCompare));
   update();
   render();
 });
+startChat();
