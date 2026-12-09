@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Indus Microatlas — Find your next development board</title>
+    <meta
+      name="description"
+      content="Explore microcontrollers, filter by architecture and connectivity, and compare your shortlist."
+    />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#">▦ <b>Indus Microatlas</b></a>
+      <nav>
+        <a href="#catalog">Explore</a><a href="#advisor">Board advisor</a
+        ><button id="compareTop">Compare <span id="count">0</span></button>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">SMALL CHIPS. ENDLESS POSSIBILITIES.</p>
+          <h1>Big ideas start<br />with the <em>right board.</em></h1>
+          <p class="intro">
+            Find the brains for your next build. Explore 163 development boards available in India, from your
+            first blinking LED to connected devices.
+          </p>
+          <a class="primary" href="#advisor">Find my board</a>
+          <a class="hero-secondary" href="#catalog">Explore all boards</a
+          ><span class="hero-note">163 boards · 7 families · One clear view</span>
+        </div>
+        <div class="art" aria-hidden="true">
+          <div class="orbit o1"></div>
+          <div class="orbit o2"></div>
+          <div class="chip">
+            <span>μA</span><small>IDEAS INTO HARDWARE</small><i>MICROATLAS / SILICON SERIES</i>
+          </div>
+          <span class="callout c1">01 / PROCESS</span><span class="callout c2">02 / CONNECT</span
+          ><span class="callout c3">03 / CREATE</span>
+        </div>
+      </section>
+      <section class="advisor" id="advisor" aria-labelledby="advisor-title">
+        <div class="advisor-heading">
+          <div>
+            <p class="eyebrow">INDUS BOARD ADVISOR</p>
+            <h2 id="advisor-title">Tell us what you're building.</h2>
+            <p>
+              Turn your requirements into a practical shortlist, with the processor and tradeoffs explained.
+            </p>
+          </div>
+        </div>
+        <form id="advisor-form">
+          <div class="advisor-fields">
+            <label
+              >What is your project domain?<select name="domain">
+                <option value="E">Embedded / learning</option>
+                <option value="I">IoT / connected sensors</option>
+                <option value="R">Robotics / motion</option>
+                <option value="A">AI / computer vision</option>
+                <option value="L">Linux / general computing</option>
+                <option value="">Any domain</option>
+              </select></label
+            ><label
+              >Required digital GPIO<input
+                name="gpio"
+                type="number"
+                min="0"
+                max="1000"
+                step="1"
+                placeholder="e.g. 12"
+              /><small>Leave blank if you're not sure.</small></label
+            ><label
+              >Minimum clock speed (MHz)<input
+                name="clock"
+                type="number"
+                min="0"
+                max="10000"
+                step="any"
+                placeholder="e.g. 160"
+              /><small>Clock speed is not a cross-architecture benchmark.</small></label
+            ><label
+              >Maximum board budget (₹)<input
+                name="budget"
+                type="number"
+                min="1"
+                max="10000000"
+                step="1"
+                placeholder="e.g. 2000"
+              /><small>Uses the upper end of each catalog price range.</small></label
+            ><label
+              >Minimum RAM (KB)<input
+                name="ram"
+                type="number"
+                min="0"
+                max="1000000000"
+                step="any"
+                placeholder="e.g. 512"
+              /><small>1 MB = 1,024 KB; 1 GB = 1,048,576 KB.</small></label
+            ><label
+              >How should we rank matches?<select name="priority">
+                <option value="value">Lowest estimated cost</option>
+                <option value="clock">Highest listed clock</option>
+                <option value="ram">Most listed RAM</option>
+              </select></label
+            >
+          </div>
+          <fieldset class="wireless-options">
+            <legend>Which wireless features do you need?</legend>
+            <label><input type="checkbox" name="radio" value="wifi" />Wi-Fi</label
+            ><label><input type="checkbox" name="radio" value="ble" />Bluetooth LE</label
+            ><label><input type="checkbox" name="radio" value="thread" />Thread</label
+            ><label><input type="checkbox" name="radio" value="zigbee" />Zigbee</label
+            ><label><input type="checkbox" name="radio" value="lora" />LoRa</label>
+            <p>Leave unchecked for no wireless requirement. Every selected feature must be listed.</p>
+          </fieldset>
+          <div class="advisor-actions">
+            <button class="primary" type="submit">Find my board</button
+            ><button type="reset">Start over</button>
+          </div>
+        </form>
+        <div id="advisor-results" aria-live="polite" aria-atomic="true"></div>
+        <p class="advisor-footnote">
+          Matches use the board catalog listed below. GPIO pin multiplexing, voltage, ADC channels, peripheral
+          counts, and real-time deadlines require a datasheet check. Suggestions identify development boards
+          and their processors, not guaranteed drop-in chips.
+        </p>
+      </section>
+      <section class="catalog" id="catalog">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">THE COLLECTION</p>
+            <h2>Meet your next development board.</h2>
+          </div>
+          <p>Discover. Compare. Build.</p>
+        </div>
+        <div class="toolbar">
+          <label class="search"
+            ><span>⌕</span
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search boards, chips, radios, or features…"
+              aria-label="Search boards" /></label
+          ><select id="maker" aria-label="Board family">
+            <option value="">All board families</option></select
+          ><select id="sort" aria-label="Sort chips">
+            <option value="default">Curated order</option>
+            <option value="name">Name: A to Z</option>
+            <option value="price">Price: low to high</option>
+            <option value="clock">Clock: high to low</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <div id="filters">
+            <button class="active" data-filter="All" aria-pressed="true">All boards</button
+            ><button data-filter="E" aria-pressed="false">Embedded</button
+            ><button data-filter="I" aria-pressed="false">IoT</button
+            ><button data-filter="R" aria-pressed="false">Robotics</button
+            ><button data-filter="A" aria-pressed="false">AI / vision</button
+            ><button data-filter="L" aria-pressed="false">Linux</button>
+          </div>
+          <span id="results" role="status"></span>
+        </div>
+        <p class="source-note">
+          INR prices are typical market estimates, not live quotes.
+          Specifications and stock have not been independently reverified.
+        </p>
+        <div id="grid" class="grid"></div>
+        <div id="empty" hidden>
+          <h3>No boards found.</h3>
+          <p>Try another search or clear your filters.</p>
+          <button id="reset">Reset filters</button>
+        </div>
+      </section>
+      <section id="guide" class="guide">
+        <div>
+          <p class="eyebrow">A LITTLE CONTEXT GOES A LONG WAY</p>
+          <h2>Your idea.<br />Your next board.</h2>
+        </div>
+        <div>
+          <h3>Start with your connections</h3>
+          <p>
+            Need a connected sensor? Look for integrated wireless. For wired peripherals, check the exact USB,
+            SPI, I²C, and UART capabilities in the manufacturer documentation.
+          </p>
+        </div>
+        <div>
+          <h3>Read the board-level details</h3>
+          <p>
+            This collection includes microcontrollers, Linux computers, and robot controllers. Clock speed
+            alone does not compare performance across architectures. RAM and storage values describe the
+            cataloged board or listed variants.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a class="brand" href="#">▦ <b>Indus Microatlas</b></a>
+      <div class="footer-about">
+        <p class="byline">Built by <strong>Mihir Suthar</strong> — Embedded Systems Enthusiast</p>
+      </div>
+    </footer>
+    <div class="tray" id="tray" hidden>
+      <span id="trayText"></span><button id="clear">Clear</button
+      ><button class="primary" id="compare">Compare selection</button>
+    </div>
+    <dialog id="dialog">
+      <div class="dialog-head">
+        <h2>Side by side.</h2>
+        <button id="close" aria-label="Close comparison">✕</button>
+      </div>
+      <div id="comparison"></div>
+      <p class="muted">
+        Board specifications and price ranges are typical estimates. Verify the exact variant
+        and seller listing before purchasing.
+      </p>
+    </dialog>
+    <script src="boards.js"></script>
+    <script src="app.js"></script>
+    <script src="advisor.js"></script>
+  </body>
+</html>
