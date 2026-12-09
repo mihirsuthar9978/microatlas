@@ -4,7 +4,8 @@ const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
-const inr = (n) => "₹" + n.toLocaleString("en-IN");
+const inr = (n) => (n == null ? "Not specified" : "₹" + n.toLocaleString("en-IN"));
+const priceLabel = (b) => (b.p == null ? "Not specified" : `${inr(b.p)}–${inr(b.p2)}`);
 const labels = { E: "Embedded", I: "IoT", R: "Robotics", A: "AI / vision", L: "Linux" };
 const colors = {
   "Raspberry Pi": "#e9efdc",
@@ -32,14 +33,14 @@ function render() {
     );
   const sort = $("#sort").value;
   if (sort === "name") list.sort((a, b) => a.n.localeCompare(b.n));
-  if (sort === "price") list.sort((a, b) => a.p - b.p);
+  if (sort === "price") list.sort((a, b) => (a.p == null) - (b.p == null) || (a.p ?? 0) - (b.p ?? 0));
   if (sort === "clock") list.sort((a, b) => b.mhz - a.mhz);
   $("#results").textContent = `${list.length} of ${boards.length} boards`;
   $("#empty").hidden = !!list.length;
   $("#grid").innerHTML = list
     .map((b) => {
       const ph = photos[b.n];
-      return `<article class="card"><div class="card-art" style="--wash:${colors[b.f]}"><span class="category">${esc(b.f)}</span>${ph ? `<img class="board-photo" src="${esc(ph.src)}" alt="${esc(b.n)}" loading="lazy">` : `<div class="board-illustration" aria-hidden="true"><div class="mini-chip">${esc(b.f)}</div></div><span class="illustration-label">Illustration</span>`}</div><div class="body"><span class="manufacturer">${esc(b.f)}</span><h3>${esc(b.n)}</h3><p class="core-label">${esc(b.chip)}</p><p class="description">${esc(b.note)}</p><dl class="specs"><div><dt>Clock</dt><dd>${b.mhz.toLocaleString("en-IN")} MHz</dd></div><div><dt>RAM</dt><dd>${esc(b.ram)}</dd></div><div><dt>Storage</dt><dd>${esc(b.fl)}</dd></div><div><dt>GPIO / I/O</dt><dd>${esc(b.g || "Not listed")}</dd></div></dl><p class="radio">${esc(b.radio)}</p><div class="tags">${[...b.use].map((t) => `<span class="tag">${labels[t] || esc(t)}</span>`).join("")}</div><div class="card-bottom"><div class="price">${inr(b.p)}–${inr(b.p2)}<small>Catalog estimate</small></div><label><input type="checkbox" data-board="${b.id}" ${selected.has(b.id) ? "checked" : ""} aria-label="Compare ${esc(b.n)}">Compare</label></div></div></article>`;
+      return `<article class="card"><div class="card-art" style="--wash:${colors[b.f]}"><span class="category">${esc(b.f)}</span>${ph ? `<img class="board-photo" src="${esc(ph.src)}" alt="${esc(b.n)}" loading="lazy">` : `<div class="board-illustration" aria-hidden="true"><div class="mini-chip">${esc(b.f)}</div></div><span class="illustration-label">Illustration</span>`}</div><div class="body"><span class="manufacturer">${esc(b.f)}</span><h3>${esc(b.n)}</h3><p class="core-label">${esc(b.chip)}</p><p class="description">${esc(b.note)}</p><dl class="specs"><div><dt>Clock</dt><dd>${b.mhz.toLocaleString("en-IN")} MHz</dd></div><div><dt>RAM</dt><dd>${esc(b.ram)}</dd></div><div><dt>Storage</dt><dd>${esc(b.fl)}</dd></div><div><dt>GPIO / I/O</dt><dd>${esc(b.g || "Not listed")}</dd></div></dl><p class="radio">${esc(b.radio)}</p><div class="tags">${[...b.use].map((t) => `<span class="tag">${labels[t] || esc(t)}</span>`).join("")}</div><div class="card-bottom"><div class="price">${priceLabel(b)}<small>Catalog estimate</small></div><label><input type="checkbox" data-board="${b.id}" ${selected.has(b.id) ? "checked" : ""} aria-label="Compare ${esc(b.n)}">Compare</label></div></div></article>`;
     })
     .join("");
 }
@@ -103,7 +104,7 @@ function compare() {
         )
         .join(
           "",
-        )}<tr><th>Estimated INR price</th>${list.map((b) => `<td>${inr(b.p)}–${inr(b.p2)}</td>`).join("")}</tr></tbody></table>`
+        )}<tr><th>Estimated INR price</th>${list.map((b) => `<td>${priceLabel(b)}</td>`).join("")}</tr></tbody></table>`
     : "<p>Select Compare on board cards to build your side-by-side view.</p>";
   $("#dialog").showModal();
 }
