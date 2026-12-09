@@ -15,7 +15,8 @@
     <header>
       <a class="brand" href="#">▦ <b>Indus Microatlas</b></a>
       <nav>
-        <a href="#catalog">Explore</a><a href="#advisor">Board advisor</a
+        <a href="#catalog">Explore</a
+        ><button type="button" class="nav-link" id="navAdvisor">Board advisor</button
         ><button id="compareTop">Compare <span id="count">0</span></button>
       </nav>
     </header>
@@ -28,7 +29,7 @@
             Find the brains for your next build. Explore 163 development boards available in India, from your
             first blinking LED to connected devices.
           </p>
-          <a class="primary" href="#advisor">Find my board</a>
+          <button type="button" class="primary" id="heroAdvisor">Find my board</button>
           <a class="hero-secondary" href="#catalog">Explore all boards</a
           ><span class="hero-note">163 boards · 7 families · One clear view</span>
         </div>
@@ -41,23 +42,6 @@
           <span class="callout c1">01 / PROCESS</span><span class="callout c2">02 / CONNECT</span
           ><span class="callout c3">03 / CREATE</span>
         </div>
-      </section>
-      <section class="advisor" id="advisor" aria-labelledby="advisor-title">
-        <div class="advisor-heading">
-          <div>
-            <p class="eyebrow">INDUS BOARD ADVISOR</p>
-            <h2 id="advisor-title">Tell us what you're building.</h2>
-            <p>
-              Turn your requirements into a practical shortlist, with the processor and tradeoffs explained.
-            </p>
-          </div>
-        </div>
-        <div class="advisor-chat" id="advisor-chat" aria-live="polite" aria-atomic="false"></div>
-        <p class="advisor-footnote">
-          Matches use the board catalog listed below. GPIO pin multiplexing, voltage, ADC channels, peripheral
-          counts, and real-time deadlines require a datasheet check. Suggestions identify development boards
-          and their processors, not guaranteed drop-in chips.
-        </p>
       </section>
       <section class="catalog" id="catalog">
         <div class="section-title">
@@ -96,8 +80,8 @@
           <span id="results" role="status"></span>
         </div>
         <p class="source-note">
-          INR prices are typical market estimates, not live quotes.
-          Specifications and stock have not been independently reverified.
+          INR prices are typical market estimates, not live quotes. Specifications and stock have not been
+          independently reverified.
         </p>
         <div id="grid" class="grid"></div>
         <div id="empty" hidden>
@@ -134,6 +118,32 @@
         <p class="byline">Built by <strong>Mihir Suthar</strong> — Embedded Systems Enthusiast</p>
       </div>
     </footer>
+    <button
+      type="button"
+      class="advisor-fab"
+      id="advisorFab"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="advisorPanel"
+    >
+      <span class="advisor-fab-icon">μA</span>Board advisor
+    </button>
+    <div class="advisor-overlay" id="advisorOverlay" hidden></div>
+    <aside class="advisor-panel" id="advisorPanel" aria-labelledby="advisor-title" hidden>
+      <div class="advisor-panel-head">
+        <div>
+          <p class="eyebrow">INDUS BOARD ADVISOR</p>
+          <h2 id="advisor-title">Tell us what you're building.</h2>
+        </div>
+        <button type="button" id="advisorClose" aria-label="Close board advisor">✕</button>
+      </div>
+      <div class="advisor-chat" id="advisor-chat" aria-live="polite" aria-atomic="false"></div>
+      <p class="advisor-footnote">
+        Matches use the board catalog listed below. GPIO pin multiplexing, voltage, ADC channels, peripheral
+        counts, and real-time deadlines require a datasheet check. Suggestions identify development boards and
+        their processors, not guaranteed drop-in chips.
+      </p>
+    </aside>
     <div class="tray" id="tray" hidden>
       <span id="trayText"></span><button id="clear">Clear</button
       ><button class="primary" id="compare">Compare selection</button>
@@ -145,8 +155,8 @@
       </div>
       <div id="comparison"></div>
       <p class="muted">
-        Board specifications and price ranges are typical estimates. Verify the exact variant
-        and seller listing before purchasing.
+        Board specifications and price ranges are typical estimates. Verify the exact variant and seller
+        listing before purchasing.
       </p>
     </dialog>
     <script src="boards.js"></script>

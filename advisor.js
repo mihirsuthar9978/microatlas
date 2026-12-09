@@ -326,3 +326,35 @@ chat.addEventListener("click", (e) => {
   render();
 });
 startChat();
+
+/* ---- Floating widget: open/close the chat panel. ---- */
+const advisorFab = document.getElementById("advisorFab");
+const advisorPanel = document.getElementById("advisorPanel");
+const advisorOverlay = document.getElementById("advisorOverlay");
+const advisorClose = document.getElementById("advisorClose");
+let lastFocused = null;
+function openAdvisor() {
+  lastFocused = document.activeElement;
+  advisorPanel.hidden = false;
+  advisorOverlay.hidden = false;
+  advisorFab.setAttribute("aria-expanded", "true");
+  advisorFab.classList.add("is-open");
+  document.body.classList.add("advisor-open");
+  advisorClose.focus();
+}
+function closeAdvisor() {
+  advisorPanel.hidden = true;
+  advisorOverlay.hidden = true;
+  advisorFab.setAttribute("aria-expanded", "false");
+  advisorFab.classList.remove("is-open");
+  document.body.classList.remove("advisor-open");
+  (lastFocused || advisorFab).focus();
+}
+advisorFab.addEventListener("click", () => (advisorPanel.hidden ? openAdvisor() : closeAdvisor()));
+advisorClose.addEventListener("click", closeAdvisor);
+advisorOverlay.addEventListener("click", closeAdvisor);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !advisorPanel.hidden) closeAdvisor();
+});
+document.getElementById("navAdvisor").addEventListener("click", openAdvisor);
+document.getElementById("heroAdvisor").addEventListener("click", openAdvisor);
