@@ -37,7 +37,9 @@ function matchBoards(catalog, req) {
       else if (/[–/]|\d\s*-\s*\d/.test(b.ram)) checks.push("RAM varies by variant: " + b.ram);
       else reasons.push(b.ram + " listed RAM meets the requested minimum");
     }
-    if (req.budget > 0 && b.p2 > req.budget) failures.push("Upper price estimate exceeds budget");
+    if (req.budget > 0 && b.p2 == null)
+      checks.push("No current price found for this board; check it against your budget");
+    else if (req.budget > 0 && b.p2 > req.budget) failures.push("Upper price estimate exceeds budget");
     else if (req.budget > 0) reasons.push("Entire catalog price range fits your budget");
     // Drop negations such as "(no Wi-Fi)" so they are not read as the radio being present.
     const radioText = String(b.radio || "").replace(/\bno\s+[\w-]+/gi, "");
@@ -57,12 +59,15 @@ function matchBoards(catalog, req) {
     return { b, id, failures, checks: [...new Set(checks)], reasons };
   });
   const eligible = examined.filter((x) => !x.failures.length);
+  // Boards with no current price sort after priced ones in every ranking.
+  const byPrice = (a, b) =>
+    (a.b.p2 == null) - (b.b.p2 == null) || (a.b.p2 ?? 0) - (b.b.p2 ?? 0) || (a.b.p ?? 0) - (b.b.p ?? 0);
   const rank = (a, b) =>
     req.priority === "clock"
-      ? b.b.mhz - a.b.mhz || a.b.p2 - b.b.p2
+      ? b.b.mhz - a.b.mhz || byPrice(a, b)
       : req.priority === "ram"
-        ? b.b.ramk - a.b.ramk || a.b.p2 - b.b.p2
-        : a.b.p2 - b.b.p2 || a.b.p - b.b.p;
+        ? b.b.ramk - a.b.ramk || byPrice(a, b)
+        : byPrice(a, b);
   const matches = eligible.filter((x) => !x.checks.length).sort(rank);
   const conditional = eligible.filter((x) => x.checks.length).sort(rank);
   return { matches, conditional, total: catalog.length, excluded: catalog.length - eligible.length };
@@ -71,7 +76,7 @@ const advisorForm = document.getElementById("advisor-form");
 const advisorResults = document.getElementById("advisor-results");
 function recommendationCard(item, index, conditional) {
   const b = item.b;
-  return `<article class="recommendation ${index === 0 && !conditional ? "best-match" : ""}"><div class="recommendation-top"><span>${conditional ? "VERIFY REQUIREMENTS" : index === 0 ? "TOP CATALOG MATCH" : "ALTERNATIVE"}</span><span>${esc(b.f)}</span></div><h3>${esc(b.n)}</h3><p class="advisor-processor">${esc(b.chip)}</p><p class="advisor-price">${inr(b.p)}–${inr(b.p2)} <small>estimated</small></p><p class="advisor-spec">${b.mhz.toLocaleString("en-IN")} MHz · ${esc(b.ram)} RAM · ${esc(b.g || "Unlisted")} I/O</p><ul>${item.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${item.checks.length ? `<div class="advisor-checks"><strong>Before choosing this board</strong><ul>${item.checks.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>` : ""}<p class="advisor-note">${esc(b.note)}</p><button type="button" data-advisor-compare="${item.id}">${selected.has(item.id) ? "Added to comparison" : "Add to comparison"}</button></article>`;
+  return `<article class="recommendation ${index === 0 && !conditional ? "best-match" : ""}"><div class="recommendation-top"><span>${conditional ? "VERIFY REQUIREMENTS" : index === 0 ? "TOP CATALOG MATCH" : "ALTERNATIVE"}</span><span>${esc(b.f)}</span></div><h3>${esc(b.n)}</h3><p class="advisor-processor">${esc(b.chip)}</p><p class="advisor-price">${priceLabel(b)} <small>estimated</small></p><p class="advisor-spec">${b.mhz.toLocaleString("en-IN")} MHz · ${esc(b.ram)} RAM · ${esc(b.g || "Unlisted")} I/O</p><ul>${item.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${item.checks.length ? `<div class="advisor-checks"><strong>Before choosing this board</strong><ul>${item.checks.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>` : ""}<p class="advisor-note">${esc(b.note)}</p><button type="button" data-advisor-compare="${item.id}">${selected.has(item.id) ? "Added to comparison" : "Add to comparison"}</button></article>`;
 }
 advisorForm.addEventListener("submit", (e) => {
   e.preventDefault();
