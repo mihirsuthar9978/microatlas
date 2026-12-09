@@ -826,70 +826,86 @@ h1 {
   line-height: 1.7;
   max-width: 680px;
 }
-.advisor-fields {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px 20px;
-  margin: 25px 0;
-}
-.advisor-fields > label {
-  font-size: 14px;
-  font-weight: 800;
+.advisor-chat {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 14px;
+  margin: 25px 0;
 }
-.advisor-fields input,
-.advisor-fields select {
-  width: 100%;
-  background-color: white;
-  border: 1px solid #c7d6c5;
-  border-radius: 8px;
-  min-height: 48px;
-  padding: 12px 15px;
-  font-family: "JetBrains Mono", monospace;
+.chat-msg {
+  max-width: 640px;
+  padding: 16px 20px;
+  border-radius: 14px;
   font-size: 14px;
+  line-height: 1.7;
 }
-.advisor-fields select {
-  padding-right: 32px;
+.chat-msg p {
+  margin: 0 0 6px;
 }
-.advisor-fields small {
-  font-size: 12px;
+.chat-msg p:last-child {
+  margin-bottom: 0;
+}
+.chat-msg small {
+  display: block;
   color: var(--muted);
-  font-weight: 400;
-  line-height: 1.6;
+  font-size: 12px;
+  margin-bottom: 10px;
 }
-.wireless-options {
-  border: 0;
-  padding: 0;
-  margin: 24px 0;
-}
-.wireless-options legend {
-  font-size: 14px;
-  font-weight: 800;
-  margin-bottom: 14px;
-}
-.wireless-options label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 15px 12px 0;
-  font-size: 14px;
+.chat-bot {
   background: #fff;
-  padding: 10px 14px;
-  border-radius: 7px;
+  border: 1px solid #d4dfcc;
+  border-top-left-radius: 2px;
+  align-self: flex-start;
 }
-.wireless-options input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--green);
-  margin: 0;
+.chat-user {
+  background: var(--ink);
+  color: #fff;
+  border-top-right-radius: 2px;
+  align-self: flex-end;
 }
-.wireless-options p,
-.advisor-footnote {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.8;
+.chat-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chat-chip {
+  border: 1px solid #c7d6c5;
+  background: #fff;
+  border-radius: 20px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chat-chip:hover:not(:disabled) {
+  border-color: var(--green);
+}
+.chat-chip.selected {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.chat-chip.chat-continue,
+.chat-chip.chat-restart {
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.chat-options input[type="number"] {
+  border: 1px solid #c7d6c5;
+  border-radius: 20px;
+  padding: 9px 16px;
+  font-size: 13px;
+  min-width: 140px;
+  font-family: "JetBrains Mono", monospace;
+}
+.chat-answered .chat-chip:not(.selected) {
+  display: none;
+}
+.chat-answered .chat-chip {
+  opacity: 0.85;
+}
+.chat-answered input {
+  display: none;
 }
 .advisor-actions {
   display: flex;
@@ -997,9 +1013,6 @@ h1 {
   max-width: none;
 }
 @media (max-width: 1000px) {
-  .advisor-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .recommendation-grid {
     grid-template-columns: 1fr;
   }
@@ -1011,9 +1024,6 @@ h1 {
 @media (max-width: 580px) {
   .advisor {
     padding: 22px 17px;
-  }
-  .advisor-fields {
-    grid-template-columns: 1fr;
   }
   .hero-secondary {
     display: inline-block;
@@ -1034,5 +1044,11 @@ h1 {
   }
   nav {
     gap: 8px;
+  }
+}
+
+@media (max-width: 580px) {
+  .chat-msg {
+    max-width: 90%;
   }
 }
