@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Indus Microatlas — Embedded hardware, protocols and software</title>
+    <meta
+      name="description"
+      content="Search and compare microcontroller boards, sensors, actuators, communication protocols and embedded design software."
+    />
+    <script>
+      const root = document.documentElement;
+      root.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      try {
+        const saved = localStorage.getItem("microatlas.theme");
+        if (saved === "dark" || saved === "light") root.dataset.theme = saved;
+      } catch { /* Storage may be disabled for local files. */ }
+    </script>
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="style.css?v=1797265733" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#">▦ <b>Indus Microatlas</b></a>
+      <nav>
+        <a href="#catalog">Explore</a
+        ><button type="button" class="nav-link" id="navAdvisor">Chat</button
+        ><button id="compareTop">Compare <span id="count">0</span></button>
+        <button type="button" class="theme-toggle" aria-label="Toggle dark mode"></button>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">SMALL CHIPS. ENDLESS POSSIBILITIES.</p>
+          <h1>Big ideas start<br />with the <em>right parts.</em></h1>
+          <p class="intro">
+            Choose boards, sensors and actuators. Compare communication protocols and find software to design, simulate and debug your build.
+          </p>
+          <button type="button" class="primary" id="heroAdvisor">Ask Indus</button>
+          <a class="hero-secondary" href="#catalog">Explore catalog</a
+          ><span class="hero-note"></span>
+        </div>
+        <div class="art" aria-hidden="true">
+          <div class="orbit o1"></div>
+          <div class="orbit o2"></div>
+          <div class="chip">
+            <span>μA</span><small>IDEAS INTO HARDWARE</small><i>MICROATLAS / SILICON SERIES</i>
+          </div>
+          <span class="callout c1">01 / PROCESS</span><span class="callout c2">02 / CONNECT</span
+          ><span class="callout c3">03 / CREATE</span>
+        </div>
+      </section>
+      <section class="catalog" id="catalog">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">THE COLLECTION</p>
+            <h2>Hardware, protocols &amp; software</h2>
+          </div>
+          <p>Discover. Compare. Build.</p>
+        </div>
+        <div id="kinds" role="group" aria-label="Catalog category">
+          <button data-kind="" aria-pressed="true">All entries</button>
+          <button data-kind="Board" aria-pressed="false">Boards</button>
+          <button data-kind="Sensor" aria-pressed="false">Sensors</button>
+          <button data-kind="Actuator" aria-pressed="false">Actuators</button>
+          <button data-kind="Protocol" aria-pressed="false">Protocols</button>
+          <button data-kind="Software" aria-pressed="false">Software</button>
+        </div>
+        <div class="toolbar">
+          <label class="search"
+            ><span>⌕</span
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search names, interfaces or tools…"
+              aria-label="Search catalog" /></label
+          ><select id="maker" aria-label="Catalog family">
+            <option value="">All families</option></select
+          ><select id="sort" aria-label="Sort entries">
+            <option value="default">Curated order</option>
+            <option value="name">Name: A to Z</option>
+            <option value="price">Price: low to high</option>
+            <option value="clock">Clock: high to low</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <div id="filters">
+            <button class="active" data-filter="All" aria-pressed="true">All uses</button
+            ><button data-filter="E" aria-pressed="false">Embedded</button
+            ><button data-filter="I" aria-pressed="false">IoT</button
+            ><button data-filter="R" aria-pressed="false">Robotics</button
+            ><button data-filter="A" aria-pressed="false">AI / vision</button
+            ><button data-filter="L" aria-pressed="false">Linux</button>
+          </div>
+          <span id="results" role="status"></span>
+        </div>
+        <p class="source-note">
+          INR prices are typical market estimates, not live quotes. Specifications and stock have not been
+          independently reverified.
+        </p>
+        <div id="grid" class="grid"></div>
+        <div id="empty" hidden>
+          <h3>No matches found.</h3>
+          <p>Try another search or clear your filters.</p>
+          <button id="reset">Reset filters</button>
+        </div>
+      </section>
+      <section id="guide" class="guide">
+        <div>
+          <p class="eyebrow">A LITTLE CONTEXT GOES A LONG WAY</p>
+          <h2>Your idea.<br />Your next build.</h2>
+        </div>
+        <div>
+          <h3>Start with your connections</h3>
+          <p>
+            Need a connected sensor? Look for integrated wireless. For wired peripherals, check the exact USB,
+            SPI, I²C, and UART capabilities in the manufacturer documentation.
+          </p>
+        </div>
+        <div>
+          <h3>Check electrical compatibility</h3>
+          <p>
+            Check sensor signal levels against the board’s inputs. For motors and coils, choose a driver and power supply rated for the load.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a class="brand" href="#">▦ <b>Indus Microatlas</b></a>
+      <div class="footer-about">
+        <p class="byline">Built by <strong>Mihir Suthar</strong> — Embedded Systems Enthusiast</p>
+      </div>
+    </footer>
+    <button
+      type="button"
+      class="advisor-fab"
+      id="advisorFab"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="advisorPanel"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5Z"/><path d="M7 11.5h2m2 0h2m2 0h2"/>
+      </svg>Chat with Indus
+    </button>
+    <dialog class="advisor-panel" id="advisorPanel" aria-labelledby="advisor-title">
+      <div class="advisor-panel-head">
+        <span class="advisor-fab-icon" aria-hidden="true">μA</span>
+        <div>
+          <h2 id="advisor-title">Indus</h2>
+          <small>Microatlas · Local catalog assistant</small>
+        </div>
+        <button type="button" id="newChat">New chat</button>
+        <button type="button" id="advisorClose" aria-label="Close chat">✕</button>
+      </div>
+      <div id="advisor-chat" role="log" aria-label="Chat messages" tabindex="0"></div>
+      <form id="composer">
+        <textarea rows="1" id="message" maxlength="600" placeholder="Message Indus…" aria-label="Message Indus" autofocus></textarea>
+        <button type="submit" aria-label="Send message" disabled>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 3 22 12 3 21l1-7.5L15 12 4 10.5Z"/>
+          </svg>
+        </button>
+      </form>
+    </dialog>
+    <div class="tray" id="tray" hidden>
+      <span id="trayText"></span><button id="clear">Clear</button
+      ><button class="primary" id="compare">Compare selection</button>
+    </div>
+    <dialog id="product" aria-labelledby="productName">
+      <div class="product-bar">
+        <button id="productBack" autofocus>← Back</button>
+        <strong>Indus Microatlas</strong>
+        <button type="button" class="theme-toggle" aria-label="Toggle dark mode"></button>
+      </div>
+      <div id="productContent"></div>
+    </dialog>
+    <dialog id="dialog">
+      <div class="dialog-head">
+        <h2>Side by side.</h2>
+        <button id="close" aria-label="Close comparison">✕</button>
+      </div>
+      <div id="comparison"></div>
+      <p class="muted">
+        Check device specifications, protocol versions and software support for your target. Hardware prices are estimates.
+      </p>
+    </dialog>
+    <script src="boards.js?v=1797265733"></script>
+    <script src="components.js?v=1797265733"></script>
+    <script src="protocols.js?v=1797265733"></script>
+    <script src="software.js?v=1797265733"></script>
+    <script src="media.js?v=1797265733"></script>
+    <script src="check.js?v=1797265733"></script>
+    <script src="wiring.js?v=1797265733"></script>
+    <script src="app.js?v=1797265733"></script>
+    <script src="advisor.js?v=1797265733"></script>
+  </body>
+</html>
