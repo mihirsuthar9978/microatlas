@@ -1427,3 +1427,6 @@ body:has(#product[open]) {
 .wiring .wd-box { fill: none; stroke: currentColor; stroke-opacity: .35; }
 .wiring .wd-title { font-weight: 700; font-family: inherit; }
 .wd-note { font-size: .85em; opacity: .75; margin: 8px 0 0; }
+.wirelab-link { display: inline-block; margin-top: 10px; font-weight: 700; color: inherit; }
+nav { white-space: nowrap; }
+@media (max-width: 520px) { nav { gap: 14px; } }
