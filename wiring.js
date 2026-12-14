@@ -86,5 +86,6 @@ function wiringDiagram(list) {
   if (blocks.some((bl) => bl.rows.some((r) => r.kind === "sda"))) notes.push("I²C parts share SDA/SCL; check every module has a different address.");
   return `<div class="wiring"><strong>Wiring diagram</strong>
     <svg viewBox="0 0 ${px + pw + 10} ${height}" role="img" aria-label="Wiring from ${esc(b.n)} to selected parts">${svg}</svg>
-    <p class="wd-note">Default pins for this board family. Check against your board's pinout before powering on.${notes.map((n) => "<br>" + n).join("")}</p></div>`;
+    <p class="wd-note">Default pins for this board family. Check against your board's pinout before powering on.${notes.map((n) => "<br>" + n).join("")}</p>
+    <a class="wirelab-link" href="https://mihirsuthar9978.github.io/wirelab/" target="_blank" rel="noopener">Build the full circuit in Indus Wirelab ↗</a></div>`;
 }
