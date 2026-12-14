@@ -244,8 +244,16 @@ $("#reset").onclick = () => {
   $("#sort").value = "default";
   $("#filters button").click();
 };
+let wiringOnly = false;
 function renderComparison() {
   const list = [...selected].map((id) => catalog[id]);
+  $("#dialogTitle").textContent = wiringOnly ? "Wiring." : "Side by side.";
+  if (wiringOnly) {
+    $("#comparison").innerHTML =
+      buildCheck(list) + wiringDiagram(list) ||
+      "<p>Select one board and at least one sensor or actuator to draw the wiring.</p>";
+    return;
+  }
   $("#comparison").innerHTML = list.length
     ? buildCheck(list) + wiringDiagram(list) + `<table><thead><tr><th>Item</th>${list.map((b) => `<th>${product.open ? esc(b.n) : boardTitle(b)}</th>`).join("")}</tr></thead><tbody>${[
         ["Type", "kind"],
@@ -269,11 +277,17 @@ function renderComparison() {
     : "<p>Select Compare on catalog cards to build your side-by-side view.</p>";
 }
 function compare() {
+  wiringOnly = false;
   renderComparison();
   $("#dialog").showModal();
 }
 $("#compare").onclick = compare;
 $("#compareTop").onclick = compare;
+$("#wire").onclick = () => {
+  wiringOnly = true;
+  renderComparison();
+  $("#dialog").showModal();
+};
 $("#close").onclick = () => $("#dialog").close();
 $("#dialog").addEventListener("click", (e) => {
   if (e.target === $("#dialog")) {
