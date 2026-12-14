@@ -150,7 +150,7 @@ document.addEventListener("click", (event) => {
   const select = $("#productSelect");
   const view = $("#productCompare");
   function syncSelection() {
-    select.textContent = selected.has(b.id) ? "Remove from comparison" : "Add to comparison";
+    select.textContent = selected.has(b.id) ? "Selected ✓ (tap to remove)" : "Select";
     view.hidden = !selected.has(b.id) || selected.size < 2 || $("#dialog").open;
     view.textContent = "Compare (" + selected.size + ")";
   }
@@ -197,7 +197,7 @@ function render() {
         <div class="body"><span class="manufacturer">${esc(b.kind)}</span><h3>${boardTitle(b)}</h3>
         ${b.chip ? `<p class="core-label">${esc(b.chip)}</p>` : ""}
         <p class="description">${esc(b.note)}</p>${specs}
-        <div class="tags">${tags(b)}</div><div class="card-bottom">${detail}<label><input type="checkbox" data-board="${b.id}" ${selected.has(b.id) ? "checked" : ""} aria-label="Compare ${esc(b.n)}">Compare</label></div></div></article>`;
+        <div class="tags">${tags(b)}</div><div class="card-bottom">${detail}<label><input type="checkbox" data-board="${b.id}" ${selected.has(b.id) ? "checked" : ""} aria-label="Select ${esc(b.n)}">Select</label></div></div></article>`;
     })
     .join("");
 }
@@ -218,8 +218,8 @@ function update() {
   // Keep advisor recommendation buttons in step with the compare selection.
   document.querySelectorAll("[data-advisor-compare]").forEach((btn) => {
     btn.textContent = selected.has(Number(btn.dataset.advisorCompare))
-      ? "Added to comparison"
-      : "Add to comparison";
+      ? "Selected ✓"
+      : "Select";
   });
   $("#count").textContent = selected.size;
   $("#tray").hidden = !selected.size;
@@ -274,7 +274,7 @@ function renderComparison() {
         .join(
           "",
         )}</tbody></table>`
-    : "<p>Select Compare on catalog cards to build your side-by-side view.</p>";
+    : "<p>Tick Select on catalog cards to build your side-by-side view.</p>";
 }
 function compare() {
   wiringOnly = false;

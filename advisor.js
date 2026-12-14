@@ -118,7 +118,7 @@ function showItems(items, intro) {
     const details = b.mhz != null
       ? [priceLabel(b), b.chip, b.mhz + " MHz", b.ram + " RAM", b.g && b.g + " I/O", b.radio]
       : [b.role, b.port, b.layer, b.link, b.task, b.target];
-    const button = selected.has(id) ? "Added to comparison" : "Add to comparison";
+    const button = selected.has(id) ? "Selected ✓" : "Select";
     return '<div class="chat-result"><strong>' + boardTitle(catalog[id]) + '</strong><br>' + esc(b.note) +
       '<small>' + esc(details.filter(Boolean).join(" · ")) + '</small>' +
       (checks.length ? '<small>Check: ' + esc(checks.join(". ")) + '</small>' : "") +
